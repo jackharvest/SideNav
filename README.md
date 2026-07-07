@@ -1,19 +1,29 @@
 <p align="center">
-  <img src="Resources/icon-preview.png" width="128" height="128" alt="SideNav icon">
+  <img src="Resources/icon-preview.png" width="128" height="128" alt="SideNav app icon — a white double arrow on a blue-to-purple rounded square, representing back and forward navigation">
 </p>
 
 <h1 align="center">SideNav</h1>
 
-<p align="center">A tiny macOS menu bar app that makes your mouse's back/forward side buttons work in Finder (and everywhere else).</p>
+<p align="center"><strong>Fix mouse back/forward buttons not working in macOS Finder.</strong></p>
 
-## Why
+<p align="center">
+  <a href="https://github.com/jackharvest/SideNav/releases/latest"><img src="https://img.shields.io/github/v/release/jackharvest/SideNav?label=download&color=6a3ee8" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-macOS%2013%2B-blue" alt="macOS 13 or later">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"></a>
+</p>
 
-Mice without an official macOS driver (e.g. Razer's DeathAdder line - Razer Synapse is Windows-only) send raw "button 3 / button 4" clicks that Finder and most Mac apps simply ignore. Those apps only respond to the standard **⌘[** (back) / **⌘]** (forward) keyboard shortcut. SideNav listens for those two buttons system-wide and turns them into that shortcut.
+SideNav is a free, open-source macOS menu bar app that remaps your mouse's side (back/forward) buttons so they actually work in **Finder** — as well as Safari, Chrome, and any other app that supports the standard back/forward keyboard shortcut. It's built for mice that don't ship an official macOS driver, most commonly **Razer** mice (DeathAdder, Basilisk, Viper, etc. — Razer Synapse is Windows-only), but it works with any mouse whose side buttons register as standard HID buttons.
+
+## The problem
+
+On Windows, a mouse's dedicated back/forward buttons "just work" thanks to the vendor's driver. On a Mac, without that driver, clicking those same buttons in **Finder does nothing** — no back, no forward, nothing happens at all. That's because Finder doesn't listen for raw mouse button numbers; it only responds to the **⌘[** (back) and **⌘]** (forward) keyboard shortcut. This affects Razer, and often also unofficial/unbranded, mice on macOS — anything without first-party Mac driver support for extra buttons.
+
+SideNav fixes this by listening for those button clicks system-wide and translating them into that shortcut, so Finder navigation works exactly the way you'd expect it to.
 
 ## Requirements
 
 - macOS 13 (Ventura) or later
-- A mouse with distinct back/forward buttons that report as HID button 3 and button 4 (the common default - see [Troubleshooting](#troubleshooting) if yours differ)
+- A mouse with distinct back/forward buttons that report as HID button 3 and button 4 (the common default across most mice — see [Troubleshooting](#troubleshooting) if yours differ)
 
 ## Installing
 
@@ -76,6 +86,23 @@ SideNav creates a session-level `CGEventTap` that listens for `otherMouseDown`/`
 ## Releasing
 
 `./release.sh` builds the app and packages it into a DMG (`SideNav-x.y.z.dmg`) with the custom background in `scripts/dmg_background.png` and a drag-to-Applications layout, via [create-dmg](https://github.com/create-dmg/create-dmg) (`brew install create-dmg`). Bump `CFBundleShortVersionString` in `Info.plist` first.
+
+## FAQ
+
+**Why don't my mouse's back and forward buttons work in Finder on Mac?**
+Because Finder (and most Mac apps) only responds to the ⌘[ / ⌘] keyboard shortcut for back/forward navigation, not to raw mouse button numbers. Mice with an official macOS driver translate their buttons into that shortcut for you; mice without one (most Razer mice, plus many generic/unbranded mice) don't, so the buttons do nothing.
+
+**Does this fix Razer mouse buttons on macOS, since Razer Synapse doesn't support Mac?**
+Yes - that's the primary use case SideNav was built for. It doesn't need Synapse or any vendor software at all; it works at the macOS input-event level, independent of the mouse brand.
+
+**Will this work with my mouse if it's not a Razer?**
+Almost certainly, as long as its back/forward buttons register as HID button 3 and 4, which is the near-universal default for mice with programmable side buttons. Use the diagnostic script in [Troubleshooting](#troubleshooting) to confirm your button numbers if you're not sure.
+
+**How is this different from Karabiner-Elements or SensibleSideButtons?**
+Those tools can do this too (and more), but they're general-purpose remappers with a much larger surface area. SideNav is a single-purpose, from-scratch, fully open-source implementation that does exactly one job, with nothing else to configure.
+
+**Is SideNav safe to run? Does it send any data anywhere?**
+SideNav has no network code at all - it only reads mouse-button events locally and posts synthetic keystrokes locally. Read `main.swift`; the entire app is ~200 lines.
 
 ## License
 
