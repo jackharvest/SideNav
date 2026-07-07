@@ -1,0 +1,7 @@
+SideNav.app/
+scripts/make_icon
+scripts/diagnose_buttons
+scripts/icon.iconset/
+.DS_Store
+*.o
+.build/
