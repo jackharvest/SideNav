@@ -1,6 +1,10 @@
-# SideNav
+<p align="center">
+  <img src="Resources/icon-preview.png" width="128" height="128" alt="SideNav icon">
+</p>
 
-A tiny macOS menu bar app that makes your mouse's back/forward side buttons work in Finder (and everywhere else).
+<h1 align="center">SideNav</h1>
+
+<p align="center">A tiny macOS menu bar app that makes your mouse's back/forward side buttons work in Finder (and everywhere else).</p>
 
 ## Why
 
@@ -13,7 +17,19 @@ Mice without an official macOS driver (e.g. Razer's DeathAdder line - Razer Syna
 
 ## Installing
 
-There's no signed release yet, so you build it locally (takes a few seconds, no Xcode required - just the Swift toolchain that ships with Command Line Tools):
+### Option 1: Download the DMG (easiest)
+
+1. Grab the latest `SideNav-x.y.z.dmg` from [Releases](https://github.com/jackharvest/SideNav/releases/latest).
+2. Open it and drag **SideNav** onto the **Applications** shortcut.
+3. Open SideNav from your Applications folder.
+
+SideNav isn't notarized by Apple (no paid developer account behind this), so on first open, macOS Gatekeeper will refuse to launch it as "from an unidentified developer." Right-click (or Control-click) **SideNav.app** in Applications and choose **Open**, then confirm - you only need to do this once.
+
+On first launch, macOS will also show a permission dialog and add SideNav to **System Settings > Privacy & Security > Accessibility** in an off state - toggle it on there, then click **Enabled** in SideNav's menu bar menu if it isn't already checked.
+
+### Option 2: Build from source
+
+No Xcode required - just the Swift toolchain that ships with Command Line Tools:
 
 ```sh
 git clone https://github.com/jackharvest/SideNav.git
@@ -22,8 +38,6 @@ cd SideNav
 cp -R SideNav.app /Applications/
 open /Applications/SideNav.app
 ```
-
-On first launch, macOS will show a permission dialog and add SideNav to **System Settings > Privacy & Security > Accessibility** in an off state - toggle it on there, then click **Enabled** in SideNav's menu bar menu if it isn't already checked.
 
 ## Usage
 
@@ -57,7 +71,11 @@ Click your side buttons and watch the printed `buttonNumber` values (grant Acces
 
 ## How it works
 
-SideNav creates a session-level `CGEventTap` that listens for `otherMouseDown`/`otherMouseUp` events. When it sees button 3 or 4, it swallows the click and synthesizes a `⌘[` or `⌘]` key event instead. Everything else passes through untouched. Login-item registration uses the modern `SMAppService` API rather than a hand-installed LaunchAgent, so enabling/disabling it is always clean and fully reversible.
+SideNav creates a session-level `CGEventTap` that listens for `otherMouseDown`/`otherMouseUp` events. When it sees button 3 or 4, it swallows the click and synthesizes a `⌘[` or `⌘]` key event instead. Everything else passes through untouched. Login-item registration uses the modern `SMAppService` API rather than a hand-installed LaunchAgent, so enabling/disabling it is always clean and fully reversible. Requesting Accessibility access goes through `AXIsProcessTrustedWithOptions(prompt: true)`, which is what makes SideNav auto-register (in a denied state) in System Settings the first time it runs, instead of requiring you to add it manually.
+
+## Releasing
+
+`./release.sh` builds the app and packages it into a DMG (`SideNav-x.y.z.dmg`) with the custom background in `scripts/dmg_background.png` and a drag-to-Applications layout, via [create-dmg](https://github.com/create-dmg/create-dmg) (`brew install create-dmg`). Bump `CFBundleShortVersionString` in `Info.plist` first.
 
 ## License
 
