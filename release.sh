@@ -9,21 +9,16 @@ DMG_NAME="SideNav-${VERSION}.dmg"
 
 ./build.sh
 
-rm -rf dmg-staging "$DMG_NAME"
-mkdir dmg-staging
-cp -R SideNav.app dmg-staging/
+rm -f "$DMG_NAME"
 
-create-dmg \
-  --volname "SideNav" \
-  --volicon "Resources/AppIcon.icns" \
-  --background "scripts/dmg_background.png" \
-  --window-size 660 400 \
-  --icon-size 128 \
-  --icon "SideNav.app" 180 210 \
-  --app-drop-link 480 210 \
-  --hide-extension "SideNav.app" \
-  "$DMG_NAME" \
-  "dmg-staging"
+# dmgbuild (pure Python, writes .DS_Store directly) instead of create-dmg/Finder
+# AppleScript automation — Finder on this macOS version silently drops "background
+# picture" assignments to icon view options with no error.
+python3 -m dmgbuild \
+  -s scripts/dmg_settings.py \
+  -D app=SideNav.app \
+  -D background=scripts/dmg_background.png \
+  -D icon=Resources/AppIcon.icns \
+  "SideNav" "$DMG_NAME"
 
-rm -rf dmg-staging
 echo "Built $DMG_NAME"

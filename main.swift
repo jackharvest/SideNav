@@ -112,6 +112,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(enabledItem)
         menu.addItem(loginItem)
         menu.addItem(NSMenuItem.separator())
+        menu.addItem(withTitle: "☕ Buy Me a Coffee", action: #selector(openBuyMeACoffee), keyEquivalent: "").target = self
+        menu.addItem(NSMenuItem.separator())
         menu.addItem(withTitle: "Uninstall SideNav…", action: #selector(uninstall), keyEquivalent: "").target = self
         menu.addItem(NSMenuItem.separator())
         menu.addItem(withTitle: "Quit SideNav", action: #selector(quit), keyEquivalent: "q").target = self
@@ -163,6 +165,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func quit() {
         NSApplication.shared.terminate(nil)
+    }
+
+    @objc private func openBuyMeACoffee() {
+        if let url = URL(string: "https://buymeacoffee.com/jackharvest") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     @objc private func uninstall() {
