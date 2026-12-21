@@ -22,7 +22,7 @@ SideNav fixes this by listening for those button clicks system-wide and translat
 
 ## Requirements
 
-- macOS 13 (Ventura) or later
+- macOS 13 (Ventura) or later, on Apple silicon or Intel
 - A mouse with distinct back/forward buttons that report as HID button 3 and button 4 (the common default across most mice — see [Troubleshooting](#troubleshooting) if yours differ)
 
 ## Installing
@@ -33,9 +33,19 @@ SideNav fixes this by listening for those button clicks system-wide and translat
 2. Open it and drag **SideNav** onto the **Applications** shortcut.
 3. Open SideNav from your Applications folder.
 
-SideNav isn't notarized by Apple (no paid developer account behind this), so on first open, macOS Gatekeeper will refuse to launch it as "from an unidentified developer." Right-click (or Control-click) **SideNav.app** in Applications and choose **Open**, then confirm - you only need to do this once.
+SideNav isn't notarized by Apple (no paid developer account behind this), so macOS blocks it the first time and says it can't verify the app. To allow it:
+
+1. Close that message (don't move the app to the Trash).
+2. Open **System Settings > Privacy & Security** and scroll down to **Security**.
+3. Next to the note about SideNav, click **Open Anyway**, then confirm.
+
+You need to do this once for each version you download. If you see "SideNav is damaged and can't be opened" instead, you have version 1.0.0, which was signed incorrectly - download 1.0.1 or later.
 
 On first launch, macOS will also show a permission dialog and add SideNav to **System Settings > Privacy & Security > Accessibility** in an off state - toggle it on there, then click **Enabled** in SideNav's menu bar menu if it isn't already checked.
+
+### Updating
+
+Quit SideNav, then drag the new version into Applications and replace the old one. macOS treats each version as a new app, so the Accessibility permission has to be granted again: in **System Settings > Privacy & Security > Accessibility**, select the old SideNav entry and remove it with the **-** button, then open the new version. Turn SideNav on when it reappears in the list, then choose **Enabled** from its menu.
 
 ### Option 2: Build from source
 
@@ -85,7 +95,7 @@ SideNav creates a session-level `CGEventTap` that listens for `otherMouseDown`/`
 
 ## Releasing
 
-`./release.sh` builds the app and packages it into a DMG (`SideNav-x.y.z.dmg`) with the custom background in `scripts/dmg_background.png` and a drag-to-Applications layout, via [create-dmg](https://github.com/create-dmg/create-dmg) (`brew install create-dmg`). Bump `CFBundleShortVersionString` in `Info.plist` first.
+`./release.sh` builds the app and packages it into a DMG (`SideNav-x.y.z.dmg`) with the custom background in `scripts/dmg_background.png` and a drag-to-Applications layout, via [dmgbuild](https://github.com/dmgbuild/dmgbuild) (`python3 -m pip install dmgbuild`). Bump `CFBundleShortVersionString` and `CFBundleVersion` in `Info.plist` first.
 
 ## FAQ
 

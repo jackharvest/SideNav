@@ -21,4 +21,9 @@ python3 -m dmgbuild \
   -D icon=Resources/AppIcon.icns \
   "SideNav" "$DMG_NAME"
 
+MOUNT="$(mktemp -d)"
+trap 'hdiutil detach "$MOUNT" -quiet || true; rmdir "$MOUNT"' EXIT
+hdiutil attach "$DMG_NAME" -readonly -nobrowse -noautoopen -mountpoint "$MOUNT" -quiet
+codesign --verify --deep --strict "$MOUNT/SideNav.app"
+
 echo "Built $DMG_NAME"
